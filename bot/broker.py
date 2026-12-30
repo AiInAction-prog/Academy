@@ -53,6 +53,12 @@ class OrderResult:
     raw: Dict[str, Any]
 
 
+def _oldest_first(data: Any) -> List[Dict[str, Any]]:
+    """The gateway returns bars newest-first; strategies expect bars[-1] to be the latest."""
+    bars = data if isinstance(data, list) else data.get("bars", [])
+    return sorted(bars, key=lambda b: str(b.get("t") or b.get("timestamp") or ""))
+
+
 class TopstepXClient:
     """Synchronous REST client for the TopstepX (ProjectX gateway) API."""
 
@@ -250,10 +256,7 @@ class TopstepXClient:
             "limit": limit,
             "includePartialBar": True,
         }
-        data = self._post("/api/History/retrieveBars", payload)
-        if isinstance(data, list):
-            return data
-        return data.get("bars", [])
+        return _oldest_first(self._post("/api/History/retrieveBars", payload))
 
     def retrieve_bars_between(
         self,
@@ -276,10 +279,7 @@ class TopstepXClient:
             "limit": limit,
             "includePartialBar": False,
         }
-        data = self._post("/api/History/retrieveBars", payload)
-        if isinstance(data, list):
-            return data
-        return data.get("bars", [])
+        return _oldest_first(self._post("/api/History/retrieveBars", payload))
 
     def get_quote(self, contract_id: str) -> Quote:
         """Last price derived from the most recent 1-minute bar.
