@@ -30,3 +30,7 @@ jobs:
       - name: Import smoke test
         run: |
           python -c "from bot.main import main; from bot.backtest import run_backtest, run_vwap_trend_backtest"
+
+      - name: Run tests
+        run: |
+          python -m unittest discover -s tests -v
